@@ -1074,6 +1074,8 @@ section > .container > .carousel:last-child {
 .gallery-dots .dot {
     width: 9px;
     height: 9px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
     background: var(--color-on-media-muted);
     cursor: pointer;
@@ -2005,43 +2007,6 @@ section > .container > .carousel:last-child {
         gap: 0;
     }
 
-    .carousel .carousel-dot {
-        width: 32px;
-        height: 32px;
-        background: transparent;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-
-    .carousel .carousel-dot::before {
-        content: '';
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--color-tint-strong);
-        transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
-    }
-
-    .carousel .carousel-dot:hover {
-        background: transparent;
-    }
-
-    .carousel .carousel-dot:hover::before {
-        background: var(--color-text-brand);
-    }
-
-    .carousel .carousel-dot.active {
-        background: transparent;
-        transform: none;
-    }
-
-    .carousel .carousel-dot.active::before {
-        background: var(--color-brand-primary);
-        transform: scale(1.4);
-        box-shadow: 0 0 8px color-mix(in oklch, var(--color-brand-primary) 70%, transparent);
-    }
-
     /* Skills: compact card with pill tags */
     .skills-carousel {
         margin-bottom: calc(var(--spacing-md) + 20px);
@@ -2574,6 +2539,127 @@ section > .container > .carousel:last-child {
         border-color: var(--color-brand-primary);
         background: var(--color-brand-primary);
         transform: translateY(-3px);
+    }
+}
+
+/* Touch targets: 44x44px minimum wherever the pointer is coarse or the phone
+   layout is active. Visuals stay as they are; the hit area grows around them,
+   either through an invisible ::after or by moving the dot drawing to ::before. */
+@media (pointer: coarse), (max-width: 768px) {
+    .nav-toggle,
+    .carousel-btn,
+    .album-btn,
+    .album-yt,
+    .footer-links a {
+        position: relative;
+    }
+
+    .nav-toggle::after,
+    .carousel-btn::after,
+    .gallery-btn::after,
+    .album-btn::after,
+    .album-yt::after,
+    .footer-links a::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, 44px);
+        height: max(100%, 44px);
+        translate: -50% -50%;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    .album-track {
+        min-height: 44px;
+    }
+
+    .album-progress {
+        height: 44px;
+    }
+
+    /* Carousel dots: 44px boxes, dot drawn by ::before. The negative margin
+       keeps the row's layout height (and position) unchanged. */
+    .carousel .carousel-dots {
+        gap: 0;
+    }
+
+    .carousel .carousel-dot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: -6px 0;
+        background: transparent;
+    }
+
+    .carousel .carousel-dot::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-tint-strong);
+        transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+    }
+
+    .carousel .carousel-dot.active {
+        background: transparent;
+        transform: none;
+    }
+
+    .carousel .carousel-dot.active::before {
+        background: var(--color-brand-primary);
+        transform: scale(1.4);
+        box-shadow: 0 0 8px color-mix(in oklch, var(--color-brand-primary) 70%, transparent);
+    }
+
+    /* Screenshot gallery dots, same technique */
+    .gallery-dots {
+        gap: 0;
+    }
+
+    .gallery-dots .dot {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin: -17.5px 0;
+        background: transparent;
+    }
+
+    .gallery-dots .dot::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--color-on-media-muted);
+    }
+
+    .gallery-dots .dot.active {
+        background: transparent;
+    }
+
+    .gallery-dots .dot.active::before {
+        background: var(--color-on-media);
+    }
+
+    /* A narrow desktop window still has a mouse: hover tints the drawn dot,
+       not the enlarged box */
+    .carousel .carousel-dot:hover,
+    .gallery-dots .dot:hover {
+        background: transparent;
+    }
+
+    .carousel .carousel-dot:hover::before {
+        background: var(--color-text-brand);
     }
 }
 
