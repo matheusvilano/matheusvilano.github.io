@@ -139,7 +139,6 @@
     --radius-sm: 4px;
     --radius-md: 8px;
     --radius-lg: 16px;
-    --radius-xl: 24px;
 }
 
 /* ========================================
@@ -177,7 +176,6 @@ body {
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    opacity: 1;
 }
 
 /* Never fabricate bold or italic: a missing weight should fail visibly */
@@ -208,11 +206,6 @@ body {
     body {
         overflow-x: clip;
     }
-}
-
-/* Hide body initially, show when loaded */
-body:not(.loaded) {
-    opacity: 1;
 }
 
 /* ========================================
@@ -328,10 +321,6 @@ body:not(.loaded) {
         transform: translate(-50%, -50%) scale(1);
         opacity: 0;
     }
-}
-
-.logo-glitch {
-    display: none;
 }
 
 .nav-toggle {
@@ -528,19 +517,6 @@ body:not(.loaded) {
     margin-top: var(--spacing-xs);
 }
 
-.hero-cta {
-    display: flex;
-    gap: var(--spacing-sm);
-    justify-content: center;
-    flex-wrap: wrap;
-}
-
-.hero-cta .btn {
-    flex: 1 1 0;
-    min-width: 180px;
-    text-align: center;
-}
-
 /* ========================================
    BUTTONS
 ======================================== */
@@ -577,12 +553,6 @@ body:not(.loaded) {
     background: var(--gradient-primary);
     color: var(--color-text-default);
     box-shadow: var(--shadow-button);
-}
-
-.btn-secondary {
-    background: transparent;
-    color: var(--color-text-default);
-    border: 2px solid var(--color-brand-secondary);
 }
 
 .btn-outline {
@@ -691,19 +661,6 @@ section {
     padding: 10px;
     background: var(--gradient-primary);
     border-radius: var(--radius-lg);
-}
-
-.avatar-placeholder {
-    aspect-ratio: 1;
-    background: var(--color-surface-elevated);
-    border-radius: var(--radius-md);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--font-display);
-    font-size: 4rem;
-    font-weight: 800;
-    color: var(--color-text-brand);
 }
 
 .profile-photo {
@@ -1766,18 +1723,6 @@ section > .container > .carousel:last-child {
     font-variant-numeric: tabular-nums;
 }
 
-.album-link {
-    display: inline-block;
-    font-family: var(--font-display);
-    font-size: var(--font-size-label);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--color-brand-accent);
-    text-decoration: none;
-    transition: color var(--duration-fast) var(--ease-out);
-}
-
 /* ========================================
    CONTACT SECTION
 ======================================== */
@@ -2286,10 +2231,6 @@ section > .container > .carousel:last-child {
         padding: var(--spacing-sm);
     }
     
-    .hero-cta {
-        flex-direction: column;
-        align-items: center;
-    }
 
     /* About: keep Download Resume and Send E-Mail side by side */
     .about-cta {
@@ -2517,10 +2458,6 @@ section > .container > .carousel:last-child {
     .btn-primary:hover {
         box-shadow: var(--shadow-button-hover);
     }
-    .btn-secondary:hover {
-        background: var(--color-brand-secondary);
-        box-shadow: 0 6px 25px color-mix(in oklch, var(--color-brand-secondary) 40%, transparent);
-    }
     .btn-outline:hover {
         background: var(--color-brand-primary);
         color: var(--color-text-default);
@@ -2601,10 +2538,6 @@ section > .container > .carousel:last-child {
     .album-btn:hover {
         border-color: var(--color-brand-primary);
         box-shadow: var(--shadow-glow);
-    }
-    .album-link:hover {
-        color: var(--color-brand-accent);
-        text-decoration: underline;
     }
 
     /* Contact Section */

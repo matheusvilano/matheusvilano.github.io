@@ -13,20 +13,9 @@ const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)
 // ========================================
 // NAVIGATION SCROLL EFFECT
 // ========================================
-let lastScroll = 0;
-
 window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    // Add/remove scrolled class based on scroll position
-    if (currentScroll > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    lastScroll = currentScroll;
-});
+    navbar.classList.toggle('scrolled', window.pageYOffset > 50);
+}, { passive: true });
 
 // ========================================
 // MOBILE NAVIGATION TOGGLE
@@ -264,23 +253,6 @@ document.querySelectorAll('.stat-item').forEach(item => {
 });
 
 // ========================================
-// GLITCH EFFECT ON HOVER
-// ========================================
-const logoText = document.querySelector('.logo-text');
-const logoGlitch = document.querySelector('.logo-glitch');
-
-if (logoText && logoGlitch) {
-    logoText.addEventListener('mouseenter', () => {
-        logoGlitch.style.opacity = '1';
-        logoGlitch.style.animation = 'glitch 0.3s infinite';
-    });
-    
-    logoText.addEventListener('mouseleave', () => {
-        logoGlitch.style.animation = 'glitch 3s infinite';
-    });
-}
-
-// ========================================
 // PARALLAX EFFECT ON MOUSE MOVE
 // ========================================
 let mouseX = 0;
@@ -321,56 +293,10 @@ if (bgGrid && !prefersReducedMotion) {
 }
 
 // ========================================
-// TYPING EFFECT FOR HERO SUBTITLE
-// ========================================
-function typingEffect(element, text, speed = 150) {
-    let i = 0;
-    element.textContent = '';
-    
-    function type() {
-        if (i < text.length) {
-            element.textContent += text.charAt(i);
-            i++;
-            setTimeout(type, speed);
-        }
-    }
-    
-    type();
-}
-
-// ========================================
-// PRELOADER
-// ========================================
-window.addEventListener('load', () => {
-    document.body.classList.add('loaded');
-});
-
-// ========================================
 // CONSOLE EASTER EGG
 // ========================================
 console.log('%c🎮 Welcome to Matheus Vilano\'s Portfolio! 🎮', 'color: #6366f1; font-size: 20px; font-weight: bold;');
 console.log('%cLooking for code? Check out the Code section or visit my GitHub!', 'color: #06b6d4; font-size: 14px;');
-
-// ========================================
-// PERFORMANCE OPTIMIZATION
-// ========================================
-// Debounce function for resize events
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
-}
-
-// Handle resize
-window.addEventListener('resize', debounce(() => {
-    // Reinitialize any responsive features here
-}, 250));
 
 // ========================================
 // ACCESSIBILITY ENHANCEMENTS
@@ -382,26 +308,6 @@ document.addEventListener('keydown', (e) => {
         navToggle.focus();
     }
 });
-
-// ========================================
-// LAZY LOADING FOR IMAGES
-// ========================================
-if ('IntersectionObserver' in window) {
-    const lazyImages = document.querySelectorAll('img[data-src]');
-    
-    const imageObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const img = entry.target;
-                img.src = img.dataset.src;
-                img.classList.add('loaded');
-                imageObserver.unobserve(img);
-            }
-        });
-    });
-    
-    lazyImages.forEach(img => imageObserver.observe(img));
-}
 
 // ========================================
 // GAME GALLERY INITIALIZER (Reusable)
