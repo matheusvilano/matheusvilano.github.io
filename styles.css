@@ -103,9 +103,30 @@
     /* Layout */
     --navbar-height: 83px;
 
-    /* Typography */
+    /* Typography: families */
     --font-display: 'Orbitron', sans-serif;
     --font-body: 'Rajdhani', sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* Typography: size scale by role (rem, so the reader's font size setting is honored) */
+    --font-size-micro: 0.6875rem;      /* 11px, small uppercase labels only */
+    --font-size-caption: 0.75rem;      /* 12px, the floor for everything else */
+    --font-size-label: 0.875rem;       /* 14px, nav, buttons, UI labels */
+    --font-size-body: 1rem;            /* 16px */
+    --font-size-body-lg: 1.125rem;     /* 18px */
+    --font-size-lead: 1.25rem;         /* 20px */
+    --font-size-title-card: 1.5rem;    /* 24px */
+    --font-size-title-lg: 2rem;        /* 32px */
+    --font-size-stat: 3rem;            /* 48px */
+    --font-size-subtitle: clamp(1.5rem, 4vw, 3rem);
+    --font-size-title-section: clamp(2rem, 5vw, 3.5rem);
+    --font-size-display: clamp(2.5rem, 8vw, 6rem);
+
+    /* Typography: leading shrinks as size grows */
+    --line-height-display: 1.1;
+    --line-height-title: 1.2;
+    --line-height-snug: 1.3;
+    --line-height-body: 1.6;
 
     /* Motion */
     --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
@@ -145,18 +166,32 @@ a *, button *, .btn *, [role="button"] * {
 html {
     scroll-behavior: smooth;
     scroll-padding-top: var(--navbar-height);
-    font-size: 16px;
+    font-size: 100%;
 }
 
 body {
     font-family: var(--font-body);
     background-color: var(--color-surface-page);
     color: var(--color-text-default);
-    line-height: 1.6;
+    line-height: var(--line-height-body);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     opacity: 1;
+}
+
+/* Never fabricate bold or italic: a missing weight should fail visibly */
+body {
+    font-synthesis: none;
+}
+
+h1, h2, h3, h4 {
+    line-height: var(--line-height-title);
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
 }
 
 /* Never allow horizontal scrolling (mobile Safari needs this on both html and body).
@@ -253,7 +288,7 @@ body:not(.loaded) {
 
 .logo-text {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--font-size-title-card);
     font-weight: 800;
     background: var(--gradient-primary);
     -webkit-background-clip: text;
@@ -337,7 +372,7 @@ body:not(.loaded) {
 
 .nav-link {
     font-family: var(--font-display);
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     font-weight: 500;
     color: var(--color-text-secondary);
     text-decoration: none;
@@ -397,8 +432,9 @@ body:not(.loaded) {
 }
 
 .glitch {
+    line-height: var(--line-height-display);
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 8vw, 6rem);
+    font-size: var(--font-size-display);
     font-weight: 900;
     letter-spacing: 8px;
     color: var(--color-text-default);
@@ -408,7 +444,7 @@ body:not(.loaded) {
 
 .hero-subtitle {
     font-family: var(--font-display);
-    font-size: clamp(1.5rem, 4vw, 3rem);
+    font-size: var(--font-size-subtitle);
     font-weight: 600;
     color: var(--color-text-brand-secondary);
     letter-spacing: 6px;
@@ -427,7 +463,7 @@ body:not(.loaded) {
 
 .flow-item {
     font-family: var(--font-display);
-    font-size: 0.85rem;
+    font-size: var(--font-size-label);
     font-weight: 600;
     padding: 0.5rem 1.2rem;
     background: var(--color-tint-default);
@@ -444,7 +480,7 @@ body:not(.loaded) {
 
 .flow-plus {
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--font-size-body);
     font-weight: 500;
     color: var(--color-text-secondary);
     line-height: 1;
@@ -476,8 +512,9 @@ body:not(.loaded) {
 }
 
 .stat-number {
+    font-variant-numeric: tabular-nums;
     font-family: var(--font-display);
-    font-size: 3rem;
+    font-size: var(--font-size-stat);
     font-weight: 800;
     background: var(--gradient-primary);
     -webkit-background-clip: text;
@@ -486,7 +523,7 @@ body:not(.loaded) {
 }
 
 .stat-label {
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     color: var(--color-text-secondary);
     margin-top: var(--spacing-xs);
 }
@@ -509,7 +546,7 @@ body:not(.loaded) {
 ======================================== */
 .btn {
     font-family: var(--font-display);
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     font-weight: 600;
     padding: 1rem 2rem;
     border-radius: var(--radius-sm);
@@ -567,7 +604,7 @@ body:not(.loaded) {
     align-items: center;
     gap: var(--spacing-xs);
     color: var(--color-text-muted);
-    font-size: 0.8rem;
+    font-size: var(--font-size-caption);
     animation: bounce 2s infinite;
 }
 
@@ -615,7 +652,7 @@ section {
 
 .section-title {
     font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-size: var(--font-size-title-section);
     font-weight: 800;
     text-align: center;
     margin-bottom: var(--spacing-lg);
@@ -678,11 +715,11 @@ section {
 }
 
 .about-text p {
-    font-size: 1.1rem;
+    font-size: var(--font-size-body-lg);
     color: var(--color-text-secondary);
     margin-bottom: var(--spacing-md);
-    line-height: 1.8;
-    text-align: justify;
+    line-height: var(--line-height-body);
+    text-align: start;
 }
 
 /* Equal spacing between bio paragraphs and the skills carousel */
@@ -695,7 +732,7 @@ section {
 }
 
 .lead {
-    font-size: 1.25rem;
+    font-size: var(--font-size-lead);
     color: var(--color-text-default);
 }
 
@@ -787,7 +824,7 @@ section {
 
 .skill-category h4 {
     font-family: var(--font-display);
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     font-weight: 700;
     color: var(--color-text-brand);
     margin-bottom: 0.6rem;
@@ -803,7 +840,7 @@ section {
 }
 
 .skill-tag {
-    font-size: 0.78rem;
+    font-size: var(--font-size-caption);
     padding: 0.3rem 0.75rem;
     background: var(--color-tint-secondary);
     border: 1px solid var(--color-border-secondary);
@@ -820,7 +857,7 @@ section {
     background: var(--color-tint-subtle);
     color: var(--color-text-brand);
     font-family: var(--font-display);
-    font-size: 1.4rem;
+    font-size: var(--font-size-title-card);
     font-weight: 700;
     line-height: 1;
     cursor: pointer;
@@ -927,7 +964,7 @@ section > .container > .carousel:last-child {
 .game-badge {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
     font-weight: 700;
     padding: 0.4rem 1rem;
     background: var(--gradient-accent);
@@ -940,7 +977,7 @@ section > .container > .carousel:last-child {
 
 .game-info h3 {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: var(--font-size-title-lg);
     font-weight: 700;
     margin-bottom: var(--spacing-sm);
     color: var(--color-text-default);
@@ -948,16 +985,16 @@ section > .container > .carousel:last-child {
 
 .game-role,
 .game-focus {
-    font-size: 1rem;
+    font-size: var(--font-size-body);
     color: var(--color-text-secondary);
     margin-bottom: 0.5rem;
 }
 
 .game-description {
-    font-size: 1rem;
+    font-size: var(--font-size-body);
     color: var(--color-text-secondary);
     margin-bottom: var(--spacing-md);
-    line-height: 1.8;
+    line-height: var(--line-height-body);
 }
 
 .achievements-list {
@@ -970,7 +1007,7 @@ section > .container > .carousel:last-child {
     display: flex;
     align-items: flex-start;
     gap: 0.75rem;
-    font-size: 0.95rem;
+    font-size: var(--font-size-body);
     color: var(--color-text-secondary);
 }
 
@@ -1040,7 +1077,7 @@ section > .container > .carousel:last-child {
     background: var(--color-overlay);
     color: var(--color-text-default);
     border: none;
-    font-size: 1.5rem;
+    font-size: var(--font-size-title-card);
     line-height: 1;
     width: 36px;
     height: 36px;
@@ -1128,11 +1165,10 @@ section > .container > .carousel:last-child {
 }
 
 .testimonial-text {
-    font-size: 0.95rem;
+    font-size: var(--font-size-body);
     color: var(--color-text-secondary);
-    line-height: 1.6;
+    line-height: var(--line-height-body);
     margin-bottom: 0;
-    font-style: italic;
     flex-grow: 1;
     padding-right: 1.5rem;
 }
@@ -1158,11 +1194,11 @@ section > .container > .carousel:last-child {
 
 .author-name {
     font-family: var(--font-display);
-    font-size: 0.85rem;
+    font-size: var(--font-size-label);
     font-weight: 600;
     color: var(--color-text-default);
     text-align: center;
-    line-height: 1.2;
+    line-height: var(--line-height-title);
     margin-top: 0.5rem;
 }
 
@@ -1197,7 +1233,7 @@ section > .container > .carousel:last-child {
 
 .code-highlight h3 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--font-size-title-card);
     margin-bottom: var(--spacing-sm);
     color: var(--color-text-default);
 }
@@ -1218,9 +1254,9 @@ section > .container > .carousel:last-child {
 }
 
 .code-preview code {
-    font-family: 'Fira Code', monospace;
-    font-size: 0.9rem;
-    line-height: 1.6;
+    font-family: var(--font-mono);
+    font-size: var(--font-size-label);
+    line-height: var(--line-height-body);
 }
 
 .code-keyword { color: var(--color-syntax-keyword); }
@@ -1303,7 +1339,7 @@ section > .container > .carousel:last-child {
 
 .talk-date {
     font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-size: var(--font-size-title-card);
     font-weight: 700;
     color: var(--color-text-brand-secondary);
     text-align: center;
@@ -1311,14 +1347,14 @@ section > .container > .carousel:last-child {
 
 .talk-info h4 {
     font-family: var(--font-display);
-    font-size: 1.1rem;
+    font-size: var(--font-size-body-lg);
     margin-bottom: 0.5rem;
     color: var(--color-text-default);
 }
 
 .talk-event {
     font-family: var(--font-display);
-    font-size: 0.8rem;
+    font-size: var(--font-size-caption);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -1332,7 +1368,7 @@ section > .container > .carousel:last-child {
 
 .talk-watch {
     font-family: var(--font-display);
-    font-size: 0.85rem;
+    font-size: var(--font-size-label);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -1398,7 +1434,7 @@ section > .container > .carousel:last-child {
 
 .reel-title {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: var(--font-size-lead);
     font-weight: 700;
     color: var(--color-text-default);
     text-align: center;
@@ -1513,14 +1549,14 @@ section > .container > .carousel:last-child {
 
 .album-title {
     font-family: var(--font-display);
-    font-size: 1.05rem;
+    font-size: var(--font-size-body-lg);
     font-weight: 700;
     color: var(--color-text-default);
 }
 
 .album-artist {
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
     letter-spacing: 1px;
     text-transform: uppercase;
     color: var(--color-text-brand);
@@ -1565,7 +1601,7 @@ section > .container > .carousel:last-child {
     border-radius: var(--radius-sm);
     background: transparent;
     font: inherit;
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     color: var(--color-text-secondary);
     text-align: left;
     cursor: pointer;
@@ -1581,7 +1617,7 @@ section > .container > .carousel:last-child {
     counter-increment: track;
     content: counter(track);
     font-family: var(--font-display);
-    font-size: 0.75rem;
+    font-size: var(--font-size-caption);
     min-width: 1.2rem;
     text-align: right;
     color: var(--color-text-muted);
@@ -1611,7 +1647,7 @@ section > .container > .carousel:last-child {
     border-radius: 50%;
     background: transparent;
     color: var(--color-text-default);
-    font-size: 0.8rem;
+    font-size: var(--font-size-label);
     line-height: 1;
     cursor: pointer;
     display: flex;
@@ -1625,7 +1661,7 @@ section > .container > .carousel:last-child {
     height: 42px;
     background: var(--gradient-primary);
     border: none;
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
 }
 
 /* Seek bar: a native range input. --progress (set by script.js) paints the
@@ -1675,7 +1711,7 @@ section > .container > .carousel:last-child {
 
 .album-time {
     font-family: var(--font-display);
-    font-size: 0.7rem;
+    font-size: var(--font-size-caption);
     color: var(--color-text-muted);
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
@@ -1684,7 +1720,7 @@ section > .container > .carousel:last-child {
 .album-link {
     display: inline-block;
     font-family: var(--font-display);
-    font-size: 0.85rem;
+    font-size: var(--font-size-label);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.5px;
@@ -1702,12 +1738,12 @@ section > .container > .carousel:last-child {
 }
 
 .contact-text {
-    font-size: 1.1rem;
+    font-size: var(--font-size-body-lg);
     color: var(--color-text-secondary);
     text-align: center;
     max-width: 700px;
     margin: 0 auto var(--spacing-lg);
-    line-height: 1.8;
+    line-height: var(--line-height-body);
 }
 
 .contact-methods {
@@ -1727,7 +1763,6 @@ section > .container > .carousel:last-child {
 }
 
 .contact-icon {
-    font-size: 3rem;
     margin-bottom: var(--spacing-sm);
     display: flex;
     align-items: center;
@@ -1740,14 +1775,14 @@ section > .container > .carousel:last-child {
 
 .contact-card h3 {
     font-family: var(--font-display);
-    font-size: 1.2rem;
+    font-size: var(--font-size-lead);
     margin-bottom: 0.5rem;
     color: var(--color-text-default);
 }
 
 .contact-card p {
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
 }
 
 /* ========================================
@@ -1773,7 +1808,7 @@ section > .container > .carousel:last-child {
 
 .footer-logo {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: var(--font-size-title-lg);
     font-weight: 800;
     background: var(--gradient-primary);
     -webkit-background-clip: text;
@@ -1785,7 +1820,7 @@ section > .container > .carousel:last-child {
 
 .footer-tagline {
     color: var(--color-text-muted);
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
 }
 
 .footer-links {
@@ -1798,7 +1833,7 @@ section > .container > .carousel:last-child {
 .footer-links a {
     color: var(--color-text-secondary);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: var(--font-size-label);
     transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -1832,7 +1867,7 @@ section > .container > .carousel:last-child {
 
 .footer-bottom p {
     color: var(--color-text-muted);
-    font-size: 0.85rem;
+    font-size: var(--font-size-caption);
 }
 
 /* ========================================
@@ -1888,35 +1923,39 @@ section > .container > .carousel:last-child {
 
 @media (max-width: 768px) {
     :root {
-        --mobile-section-title-size: clamp(1.1rem, 6.4vw, 2.4rem);
+        /* Fluid sizes tuned so the longest titles stay on one line */
+        --font-size-title-section: clamp(1.1rem, 6.4vw, 2.4rem);
+        --font-size-subtitle: min(var(--font-size-title-section), clamp(1.5rem, 4vw, 3rem));
+        --font-size-title-card: clamp(1.05rem, 5.4vw, 1.5rem);
+        --font-size-stat: clamp(1.1rem, 5.8vw, 2rem);
     }
 
     /* Keep the longest section titles on one line without clipping. */
     .section-title {
-        font-size: var(--mobile-section-title-size);
         letter-spacing: min(4px, 1vw);
     }
 
     /* Card titles sit one step below the section titles. */
     .game-info h3,
     .code-highlight h3 {
-        font-size: clamp(1.05rem, 5.4vw, 1.5rem);
+        font-size: var(--font-size-title-card);
     }
 
     .logo-text,
     .quote-icon,
     .talk-date,
     .gallery-btn {
-        font-size: clamp(1.1rem, 5.8vw, 1.5rem);
+        font-size: var(--font-size-title-card);
     }
 
-    /* The hero name stays the masthead; its subtitle follows the section scale. */
+    /* The hero name stays the masthead; its subtitle follows the section scale.
+       Tighter tracking keeps "GAME DEVELOPER" on one line down to 360px. */
     .hero-subtitle {
-        font-size: min(var(--mobile-section-title-size), clamp(1.5rem, 4vw, 3rem));
+        letter-spacing: min(6px, 1.3vw);
     }
 
     .footer-logo {
-        font-size: clamp(1rem, 5.2vw, 1.35rem);
+        font-size: var(--font-size-lead);
     }
 
     .nav-toggle {
@@ -1956,13 +1995,9 @@ section > .container > .carousel:last-child {
         padding: 0.75rem 0.5rem;
     }
 
-    .stat-number {
-        font-size: clamp(1.1rem, 5.8vw, 2rem);
-    }
-
     .stat-label {
-        font-size: 0.8rem;
-        line-height: 1.3;
+        font-size: var(--font-size-caption);
+        line-height: var(--line-height-snug);
     }
 
     /* About: scale the portrait down so it reads in proportion to the bio text */
@@ -1985,7 +2020,7 @@ section > .container > .carousel:last-child {
         width: 100%;
         padding-bottom: var(--spacing-xs);
         color: var(--color-text-secondary);
-        font-size: 0.85rem;
+        font-size: var(--font-size-label);
         text-align: center;
     }
 
@@ -2021,7 +2056,7 @@ section > .container > .carousel:last-child {
     }
 
     .skill-category h4 {
-        font-size: 0.8rem;
+        font-size: var(--font-size-caption);
         letter-spacing: 1px;
         margin-bottom: 0.5rem;
     }
@@ -2031,7 +2066,7 @@ section > .container > .carousel:last-child {
     }
 
     .skill-tag {
-        font-size: 0.7rem;
+        font-size: var(--font-size-caption);
         padding: 0.22rem 0.55rem;
         border-radius: 999px;
     }
@@ -2080,7 +2115,7 @@ section > .container > .carousel:last-child {
 
     /* Scale the reel labels to fit narrow cards without clipping. */
     .reel-title {
-        font-size: min(1.2rem, 3.55vw);
+        font-size: clamp(var(--font-size-caption), 3.55vw, var(--font-size-lead));
         letter-spacing: min(1.5px, 0.07em);
     }
 
@@ -2134,7 +2169,7 @@ section > .container > .carousel:last-child {
         width: auto;
         max-width: 100%;
         padding: 0.75rem 0.85rem;
-        font-size: 0.75rem;
+        font-size: var(--font-size-caption);
         letter-spacing: 0.5px;
     }
 
@@ -2176,15 +2211,15 @@ section > .container > .carousel:last-child {
 
     .game-details-header h3 {
         font-family: var(--font-display);
-        font-size: 1.05rem;
-        line-height: 1.3;
+        font-size: var(--font-size-body-lg);
+        line-height: var(--line-height-snug);
     }
 
     .game-details-header .btn {
         width: auto;
         min-height: 44px;
         padding: 0.5rem 0.75rem;
-        font-size: 0.75rem;
+        font-size: var(--font-size-caption);
         letter-spacing: 0.5px;
     }
 
@@ -2221,9 +2256,9 @@ section > .container > .carousel:last-child {
         max-width: none;
         min-width: 0;
         padding: 0.8rem 0.5rem;
-        font-size: clamp(0.75rem, 3.6vw, 0.95rem);
+        font-size: clamp(var(--font-size-caption), 3.6vw, var(--font-size-label));
         letter-spacing: 0.6px;
-        line-height: 1.25;
+        line-height: var(--line-height-title);
         white-space: normal;
     }
 
@@ -2251,9 +2286,9 @@ section > .container > .carousel:last-child {
     }
 
     .contact-card h3 {
-        font-size: clamp(0.8rem, 4.2vw, 1.1rem);
+        font-size: clamp(var(--font-size-caption), 4.2vw, var(--font-size-body-lg));
         margin-bottom: 0;
-        line-height: 1.2;
+        line-height: var(--line-height-title);
     }
 
     .contact-card p {
@@ -2279,9 +2314,9 @@ section > .container > .carousel:last-child {
         max-width: none;
         min-width: 0;
         padding: 0.75rem 0.4rem;
-        font-size: 0.7rem;
+        font-size: var(--font-size-caption);
         letter-spacing: 0.2px;
-        line-height: 1.25;
+        line-height: var(--line-height-title);
         /* Wraps gracefully on very narrow phones instead of overflowing */
         white-space: normal;
         text-align: center;
@@ -2293,7 +2328,7 @@ section > .container > .carousel:last-child {
     }
 
     .code-preview code {
-        font-size: 0.78rem;
+        font-size: var(--font-size-caption);
     }
     
     section {
@@ -2322,7 +2357,6 @@ section > .container > .carousel:last-child {
     }
 
     .stat-label {
-        font-size: 0.7rem;
         margin-top: 0.25rem;
     }
     
@@ -2335,26 +2369,27 @@ section > .container > .carousel:last-child {
         text-align: left;
     }
 
-    /* Hero role labels: keep both on a single row on phones */
+    /* Hero role labels: one row whenever it fits (360px and up); on the
+       narrowest phones they wrap instead of shrinking below the 11px floor */
     .hero {
         padding-left: var(--spacing-sm);
         padding-right: var(--spacing-sm);
     }
 
     .hero-flow {
-        flex-wrap: nowrap;
+        flex-wrap: wrap;
         gap: 0.35rem;
     }
 
     .flow-item {
         min-width: 0;
-        font-size: clamp(0.55rem, 2.8vw, 0.75rem);
+        font-size: clamp(var(--font-size-micro), 2.8vw, var(--font-size-caption));
         padding: 0.45rem 0.4rem;
         letter-spacing: 0.2px;
     }
 
     .flow-plus {
-        font-size: 0.8rem;
+        font-size: var(--font-size-caption);
         margin: 0 0.1rem;
     }
 
@@ -2376,10 +2411,6 @@ section > .container > .carousel:last-child {
 
     .album-controls {
         gap: 0.45rem;
-    }
-
-    .album-time {
-        font-size: 0.62rem;
     }
 
     /* Featured Games: let content define height on phones */
