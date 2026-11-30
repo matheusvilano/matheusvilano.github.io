@@ -116,12 +116,11 @@ class Particle {
     
     getRandomColor() {
         const colors = [
-            'rgba(99, 102, 241, ',   // Primary purple
-            'rgba(6, 182, 212, ',   // Secondary cyan
-            'rgba(244, 114, 182, ', // Accent pink
+            'var(--color-brand-primary)',
+            'var(--color-brand-secondary)',
+            'var(--color-brand-accent)',
         ];
-        const color = colors[Math.floor(Math.random() * colors.length)];
-        return color;
+        return colors[Math.floor(Math.random() * colors.length)];
     }
     
     update() {
@@ -145,7 +144,8 @@ class Particle {
         particle.style.width = `${this.size}px`;
         particle.style.height = `${this.size}px`;
         particle.style.borderRadius = '50%';
-        particle.style.background = `${this.color}${this.opacity})`;
+        particle.style.background = this.color;
+        particle.style.opacity = this.opacity;
         particle.style.pointerEvents = 'none';
         particle.style.transition = 'none';
         

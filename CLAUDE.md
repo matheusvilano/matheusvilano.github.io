@@ -17,7 +17,8 @@ Validate every UI change on both mobile and desktop viewports, covering the brea
 ## Code conventions
 
 - All media queries live in the "RESPONSIVE DESIGN" section near the end of `styles.css`, grouped by breakpoint. Add responsive rules there, not next to the section's base styles.
-- Use the design tokens in `:root` (colors, spacing, radius, transitions, fonts) instead of hardcoded values.
+- Use the design tokens in `:root` instead of hardcoded values. Token names are category-first (`--color-*`, `--font-*`, `--spacing-*`, `--radius-*`, `--shadow-*`).
+- Colors are oklch in two layers: primitives (`--gray-*`, `--indigo-*`, `--cyan-*`, `--pink-*`) are referenced only inside `:root`; components use the semantic `--color-*` roles. Transparent variants are defined once in `:root` with `color-mix(in oklch, …, transparent)`, never as `rgba()` in component rules.
 - `styles.css` and `script.js` are organized in `/* ==== SECTION ==== */` and `// ==== SECTION ====` banner blocks that mirror the page sections. Keep new code in the matching block.
 - Carousels and galleries are driven by the reusable `initCarousel(selector)` and `initGallery(el)` in `script.js`, configured through CSS classes (`responsive-group`, `testimonials-carousel`, `games-carousel`). Extend these instead of writing new carousel logic.
 - Music album players are generated from the `ALBUMS` object in `script.js` (YouTube playlist ID + track list) mapped to `.album-player` containers in the HTML.
