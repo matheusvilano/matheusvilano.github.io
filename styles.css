@@ -316,6 +316,19 @@ body:not(.loaded) {
     transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
 }
 
+/* Open state: the three bars become an X */
+.nav-toggle.active span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+}
+
+.nav-toggle.active span:nth-child(2) {
+    opacity: 0;
+}
+
+.nav-toggle.active span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+}
+
 .nav-menu {
     display: flex;
     list-style: none;
@@ -1539,19 +1552,30 @@ section > .container > .carousel:last-child {
     border-radius: 4px;
 }
 
-.album-tracklist li {
+/* Each track is a real <button>, so it is reachable and operable by keyboard */
+.album-track {
     display: flex;
     align-items: center;
     gap: 0.6rem;
+    width: 100%;
     padding: 0.45rem 0.6rem;
+    border: none;
     border-radius: var(--radius-sm);
+    background: transparent;
+    font: inherit;
     font-size: 0.9rem;
     color: var(--color-text-secondary);
+    text-align: left;
     cursor: pointer;
     transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
-.album-tracklist li::before {
+/* The tracklist scrolls, so keep the focus ring inside its clipped edges */
+.album-track:focus-visible {
+    outline-offset: -2px;
+}
+
+.album-track::before {
     counter-increment: track;
     content: counter(track);
     font-family: var(--font-display);
@@ -1561,12 +1585,12 @@ section > .container > .carousel:last-child {
     color: var(--color-text-muted);
 }
 
-.album-tracklist li.active {
+.album-tracklist li.active .album-track {
     background: var(--color-tint-default);
     color: var(--color-text-brand);
 }
 
-.album-tracklist li.active::before {
+.album-tracklist li.active .album-track::before {
     color: var(--color-text-brand);
 }
 
@@ -1602,20 +1626,49 @@ section > .container > .carousel:last-child {
     font-size: 0.9rem;
 }
 
+/* Seek bar: a native range input. --progress (set by script.js) paints the
+   filled part of the track; the input itself is the full-height hit area. */
 .album-progress {
+    --progress: 0%;
     flex: 1;
-    height: 5px;
-    background: var(--color-tint-strong);
-    border-radius: 3px;
+    min-width: 0;
+    height: 24px;
+    margin: 0;
+    background: transparent;
     cursor: pointer;
-    overflow: hidden;
+    -webkit-appearance: none;
+    appearance: none;
 }
 
-.album-progress-bar {
-    width: 0;
-    height: 100%;
-    background: var(--gradient-primary);
-    border-radius: inherit;
+.album-progress::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--gradient-primary) 0 0 / var(--progress) 100% no-repeat, var(--color-tint-strong);
+}
+
+.album-progress::-moz-range-track {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--gradient-primary) 0 0 / var(--progress) 100% no-repeat, var(--color-tint-strong);
+}
+
+.album-progress::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -3.5px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-text-default);
+}
+
+.album-progress::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: none;
+    border-radius: 50%;
+    background: var(--color-text-default);
 }
 
 .album-time {
@@ -1877,7 +1930,8 @@ section > .container > .carousel:last-child {
         background: var(--color-surface-page);
         padding: var(--spacing-md);
         gap: 1rem;
-        transform: translateY(-100%);
+        /* Short drop-in: a full-height slide would sweep across the logo */
+        transform: translateY(-8px);
         opacity: 0;
         visibility: hidden;
         transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
@@ -2492,7 +2546,7 @@ section > .container > .carousel:last-child {
     .album-tracklist::-webkit-scrollbar-thumb:hover {
         background: var(--color-brand-primary);
     }
-    .album-tracklist li:hover {
+    .album-track:hover {
         background: var(--color-tint-subtle);
         color: var(--color-text-default);
     }

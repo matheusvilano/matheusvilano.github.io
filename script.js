@@ -31,50 +31,35 @@ window.addEventListener('scroll', () => {
 // ========================================
 // MOBILE NAVIGATION TOGGLE
 // ========================================
+function setMenuOpen(open) {
+    navMenu.classList.toggle('active', open);
+    navToggle.classList.toggle('active', open);
+    navToggle.setAttribute('aria-expanded', String(open));
+}
+
 navToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
-    navToggle.classList.toggle('active');
+    setMenuOpen(!navMenu.classList.contains('active'));
 });
 
 // Close mobile menu when clicking a link
 navLinks.forEach(link => {
-    link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
-        navToggle.classList.remove('active');
-    });
+    link.addEventListener('click', () => setMenuOpen(false));
 });
 
-// Smooth scrolling for all anchor links (fallback for browsers without CSS support)
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const targetId = this.getAttribute('href');
-        if (targetId === '#') return;
-        
-        const targetElement = document.querySelector(targetId);
-        if (targetElement) {
-            e.stopPropagation();
-            
-            // Trigger click animation for nav-logo
-            if (this.classList.contains('nav-logo')) {
-                const logo = this;
-                logo.classList.remove('clicked');
-                void logo.offsetWidth; // Force reflow
-                logo.classList.add('clicked');
-                
-                // Remove class after animation completes
-                setTimeout(() => {
-                    logo.classList.remove('clicked');
-                }, 400);
-            }
-            
-            targetElement.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
+// Anchor links scroll natively: `scroll-behavior: smooth` and
+// `scroll-padding-top` in styles.css handle smoothness and the fixed header,
+// and the URL hash stays in sync for sharing and the back button.
+
+// Click ripple on the logo
+const navLogo = document.querySelector('.nav-logo');
+if (navLogo) {
+    navLogo.addEventListener('click', () => {
+        navLogo.classList.remove('clicked');
+        void navLogo.offsetWidth; // Restart the animation
+        navLogo.classList.add('clicked');
+        setTimeout(() => navLogo.classList.remove('clicked'), 400);
     });
-});
+}
 
 // ========================================
 // ACTIVE NAV LINK ON SCROLL
@@ -270,27 +255,6 @@ document.querySelectorAll('.stat-item').forEach(item => {
 });
 
 // ========================================
-// SMOOTH SCROLL FOR ANCHOR LINKS
-// ========================================
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-        e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
-        
-        if (target) {
-            const headerOffset = 80;
-            const elementPosition = target.getBoundingClientRect().top;
-            const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
-            
-            window.scrollTo({
-                top: offsetPosition,
-                behavior: 'smooth'
-            });
-        }
-    });
-});
-
-// ========================================
 // GLITCH EFFECT ON HOVER
 // ========================================
 const logoText = document.querySelector('.logo-text');
@@ -396,19 +360,10 @@ window.addEventListener('resize', debounce(() => {
 // ========================================
 // ACCESSIBILITY ENHANCEMENTS
 // ========================================
-// Keyboard navigation for mobile menu
-navToggle.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        navToggle.click();
-    }
-});
-
-// Focus trap for mobile menu
+// Escape closes the mobile menu and returns focus to its toggle
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && navMenu.classList.contains('active')) {
-        navMenu.classList.remove('active');
-        navToggle.classList.remove('active');
+        setMenuOpen(false);
         navToggle.focus();
     }
 });
@@ -544,6 +499,12 @@ function initAlbumPlayers() {
         });
     }
 
+    // The seek bar is a native range input (0-1000); --progress paints its fill
+    function setProgress(d, fraction) {
+        d.progress.value = Math.round(fraction * 1000);
+        d.progress.style.setProperty('--progress', `${fraction * 100}%`);
+    }
+
     function startPolling() {
         if (albumPollId !== null) return;
         albumPollId = setInterval(() => {
@@ -555,7 +516,9 @@ function initAlbumPlayers() {
                 if (playing) anyPlaying = true;
                 const current = d.player.getCurrentTime() || 0;
                 const duration = d.player.getDuration() || 0;
-                d.bar.style.width = duration > 0 ? `${(current / duration) * 100}%` : '0';
+                // Don't fight the visitor while they are dragging or keying the seek bar
+                if (!d.seeking) setProgress(d, duration > 0 ? current / duration : 0);
+                d.progress.setAttribute('aria-valuetext', `${fmtTime(current)} of ${fmtTime(duration)}`);
                 d.time.textContent = `${fmtTime(current)} / ${fmtTime(duration)}`;
             });
             if (!anyPlaying && albumPollId !== null) {
@@ -589,7 +552,13 @@ function initAlbumPlayers() {
                         d.playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
                         // Tracklist highlighting + index badge
                         const index = d.player.getPlaylistIndex ? d.player.getPlaylistIndex() : -1;
-                        d.items.forEach((li, i) => li.classList.toggle('active', i === index));
+                        d.items.forEach((li, i) => {
+                            const current = i === index;
+                            li.classList.toggle('active', current);
+                            const button = li.querySelector('button');
+                            if (current) button.setAttribute('aria-current', 'true');
+                            else button.removeAttribute('aria-current');
+                        });
                         if (playing) startPolling();
                     }
                 }
@@ -613,12 +582,16 @@ function initAlbumPlayers() {
         const tracklist = el.querySelector('.album-tracklist');
         const items = data.tracks.map((name, i) => {
             const li = document.createElement('li');
-            li.textContent = name;
-            li.addEventListener('click', () => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'album-track';
+            button.textContent = name;
+            button.addEventListener('click', () => {
                 if (!d.ready) return;
                 pauseAll(d);
                 d.player.playVideoAt(i);
             });
+            li.appendChild(button);
             tracklist.appendChild(li);
             return li;
         });
@@ -633,10 +606,10 @@ function initAlbumPlayers() {
             prevBtn: el.querySelector('.album-prev'),
             nextBtn: el.querySelector('.album-next'),
             progress: el.querySelector('.album-progress'),
-            bar: el.querySelector('.album-progress-bar'),
             time: el.querySelector('.album-time'),
             items,
             ready: false,
+            seeking: false,
             player: null
         };
         albumPlayers.push(d);
@@ -655,11 +628,20 @@ function initAlbumPlayers() {
         d.prevBtn.addEventListener('click', () => d.ready && d.player.previousVideo());
         d.nextBtn.addEventListener('click', () => d.ready && d.player.nextVideo());
 
-        d.progress.addEventListener('click', (e) => {
+        // Seek bar: pointer drag and arrow keys both go through the native range input
+        d.progress.addEventListener('input', () => {
+            d.seeking = true;
+            const fraction = d.progress.value / 1000;
+            d.progress.style.setProperty('--progress', `${fraction * 100}%`);
+            if (d.ready) {
+                const duration = d.player.getDuration() || 0;
+                d.time.textContent = `${fmtTime(duration * fraction)} / ${fmtTime(duration)}`;
+            }
+        });
+        d.progress.addEventListener('change', () => {
+            d.seeking = false;
             if (!d.ready) return;
-            const rect = d.progress.getBoundingClientRect();
-            const fraction = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-            d.player.seekTo(d.player.getDuration() * fraction, true);
+            d.player.seekTo(d.player.getDuration() * (d.progress.value / 1000), true);
         });
     });
 
@@ -671,6 +653,17 @@ function initAlbumPlayers() {
         tag.src = 'https://www.youtube.com/player_api';
         document.head.appendChild(tag);
     }
+}
+
+// Pause YouTube embeds inside an element (they load with enablejsapi=1),
+// so a video never keeps playing after its slide or dialog is hidden
+function pauseEmbeddedVideos(root) {
+    root.querySelectorAll('iframe[src*="youtube.com/embed"]').forEach(frame => {
+        frame.contentWindow?.postMessage(
+            JSON.stringify({ event: 'command', func: 'pauseVideo', args: '' }),
+            'https://www.youtube.com'
+        );
+    });
 }
 
 // Pause music when the music carousel changes slides
@@ -718,6 +711,7 @@ function initGameDetails(carousel, syncSlideHeights) {
     });
 
     dialog.addEventListener('close', () => {
+        pauseEmbeddedVideos(body);
         restoreDetails?.();
         restoreDetails = null;
     });
@@ -831,10 +825,15 @@ function initCarousel(containerSelector) {
 
         function updateCarousel() {
             slides.forEach((slide, idx) => {
-                slide.classList.toggle('active', idx === currentIndex);
+                const active = idx === currentIndex;
+                slide.classList.toggle('active', active);
+                if (!active) pauseEmbeddedVideos(slide);
             });
             dotsContainer.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
-                dot.classList.toggle('active', idx === currentIndex);
+                const active = idx === currentIndex;
+                dot.classList.toggle('active', active);
+                if (active) dot.setAttribute('aria-current', 'true');
+                else dot.removeAttribute('aria-current');
             });
             // Stop music playback when switching album pages
             if (carouselContainer.classList.contains('music-carousel')) {
