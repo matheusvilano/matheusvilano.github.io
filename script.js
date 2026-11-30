@@ -82,7 +82,16 @@ function highlightNavLink() {
     });
 }
 
-window.addEventListener('scroll', highlightNavLink);
+// Run at most once per frame: it reads layout for every section
+let navHighlightQueued = false;
+window.addEventListener('scroll', () => {
+    if (navHighlightQueued) return;
+    navHighlightQueued = true;
+    requestAnimationFrame(() => {
+        navHighlightQueued = false;
+        highlightNavLink();
+    });
+}, { passive: true });
 
 // ========================================
 // PARTICLE SYSTEM
@@ -127,8 +136,9 @@ class Particle {
     draw() {
         const particle = document.createElement('div');
         particle.style.position = 'absolute';
-        particle.style.left = `${this.x}px`;
-        particle.style.top = `${this.y}px`;
+        particle.style.left = '0';
+        particle.style.top = '0';
+        particle.style.transform = `translate3d(${this.x}px, ${this.y}px, 0)`;
         particle.style.width = `${this.size}px`;
         particle.style.height = `${this.size}px`;
         particle.style.borderRadius = '50%';
@@ -153,21 +163,20 @@ class ParticleSystem {
     init() {
         for (let i = 0; i < this.numParticles; i++) {
             const particle = new Particle();
+            particle.element = particle.draw();
             this.particles.push(particle);
-            this.container.appendChild(particle.draw());
+            this.container.appendChild(particle.element);
         }
     }
-    
+
+    // Moves particles with transform only, so each frame skips layout.
+    // requestAnimationFrame already pauses while the tab is hidden.
     animate() {
-        this.particles.forEach((particle, index) => {
+        this.particles.forEach(particle => {
             particle.update();
-            const element = this.container.children[index];
-            if (element) {
-                element.style.left = `${particle.x}px`;
-                element.style.top = `${particle.y}px`;
-            }
+            particle.element.style.transform = `translate3d(${particle.x}px, ${particle.y}px, 0)`;
         });
-        
+
         requestAnimationFrame(() => this.animate());
     }
 }
@@ -278,31 +287,37 @@ let mouseX = 0;
 let mouseY = 0;
 let currentX = 0;
 let currentY = 0;
+let parallaxRunning = false;
+const bgGrid = document.querySelector('.bg-grid');
 
-document.addEventListener('mousemove', (e) => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-});
-
+// The loop only runs while the grid is still easing toward the cursor,
+// so an idle mouse costs nothing instead of repainting every frame.
 function parallaxEffect() {
     currentX += (mouseX - currentX) * 0.05;
     currentY += (mouseY - currentY) * 0.05;
-    
-    const bgGrid = document.querySelector('.bg-grid');
-    if (bgGrid) {
-        const moveX = currentX * 20;
-        const moveY = currentY * 20;
-        // Move the pattern instead of transforming the element: a transform on a
-        // fixed, negative-z-index element can extend the scrollable area and makes
-        // the grid disappear on iOS Safari.
-        bgGrid.style.backgroundPosition = `${moveX}px ${moveY}px`;
+
+    // Move the pattern instead of transforming the element: a transform on a
+    // fixed, negative-z-index element can extend the scrollable area and makes
+    // the grid disappear on iOS Safari.
+    bgGrid.style.backgroundPosition = `${currentX * 20}px ${currentY * 20}px`;
+
+    const settled = Math.abs(mouseX - currentX) < 0.001 && Math.abs(mouseY - currentY) < 0.001;
+    if (settled) {
+        parallaxRunning = false;
+        return;
     }
-    
     requestAnimationFrame(parallaxEffect);
 }
 
-if (!prefersReducedMotion) {
-    parallaxEffect();
+if (bgGrid && !prefersReducedMotion) {
+    document.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        if (!parallaxRunning) {
+            parallaxRunning = true;
+            requestAnimationFrame(parallaxEffect);
+        }
+    }, { passive: true });
 }
 
 // ========================================
@@ -645,15 +660,61 @@ function initAlbumPlayers() {
         });
     });
 
-    if (window.YT && window.YT.Player) {
-        buildPlayers();
-    } else {
-        window.onYouTubeIframeAPIReady = buildPlayers;
-        const tag = document.createElement('script');
-        tag.src = 'https://www.youtube.com/player_api';
-        document.head.appendChild(tag);
+    // Load the YouTube API and its four hidden players only when the music
+    // section is about to be seen or touched, not on every page load.
+    let playersRequested = false;
+    function loadPlayers() {
+        if (playersRequested) return;
+        playersRequested = true;
+        if (window.YT && window.YT.Player) {
+            buildPlayers();
+        } else {
+            window.onYouTubeIframeAPIReady = buildPlayers;
+            const tag = document.createElement('script');
+            tag.src = 'https://www.youtube.com/player_api';
+            document.head.appendChild(tag);
+        }
     }
+
+    const musicSection = containers[0].closest('section') || document.body;
+    const nearViewport = new IntersectionObserver((entries) => {
+        if (entries.some(entry => entry.isIntersecting)) {
+            nearViewport.disconnect();
+            loadPlayers();
+        }
+    }, { rootMargin: '600px 0px' });
+    nearViewport.observe(musicSection);
+    musicSection.addEventListener('pointerdown', loadPlayers, { once: true });
+    musicSection.addEventListener('focusin', loadPlayers, { once: true });
 }
+
+// ========================================
+// TRAILER FACADES
+// A thumbnail button stands in for each YouTube trailer; the real player is
+// created on press. Restoring the facade later (see the games dialog) stops
+// playback and costs nothing to move around the DOM.
+// ========================================
+function activateVideoFacade(facade) {
+    const frame = document.createElement('iframe');
+    frame.src = `https://www.youtube.com/embed/${facade.dataset.videoId}?enablejsapi=1&autoplay=1&rel=0`;
+    frame.title = facade.dataset.title;
+    frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    frame.allowFullscreen = true;
+    frame.videoFacade = facade;
+    facade.replaceWith(frame);
+    frame.focus();
+}
+
+function restoreVideoFacades(root) {
+    root.querySelectorAll('iframe').forEach(frame => {
+        if (frame.videoFacade) frame.replaceWith(frame.videoFacade);
+    });
+}
+
+document.addEventListener('click', (e) => {
+    const facade = e.target.closest('.video-facade');
+    if (facade) activateVideoFacade(facade);
+});
 
 // Pause YouTube embeds inside an element (they load with enablejsapi=1),
 // so a video never keeps playing after its slide or dialog is hidden
@@ -711,7 +772,9 @@ function initGameDetails(carousel, syncSlideHeights) {
     });
 
     dialog.addEventListener('close', () => {
-        pauseEmbeddedVideos(body);
+        // Swap any started trailer back to its thumbnail: this stops playback
+        // and means the next open shows the thumbnail instantly, with no reload
+        restoreVideoFacades(body);
         restoreDetails?.();
         restoreDetails = null;
     });
