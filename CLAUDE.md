@@ -17,6 +17,8 @@ Validate every UI change on both mobile and desktop viewports, covering the brea
 ## Code conventions
 
 - All media queries live in the "RESPONSIVE DESIGN" section near the end of `styles.css`, grouped by breakpoint. Add responsive rules there, not next to the section's base styles.
+- Every `:hover` rule goes in the `@media (hover: hover) and (pointer: fine)` block (grouped by section), so hover never sticks after a tap. Anything that moves needs a counterpart in the `@media (prefers-reduced-motion: reduce)` block; JS-driven motion checks `prefersReducedMotion` in `script.js`.
+- Transitions name their properties (never `transition: all`), use the `--duration-*` and `--ease-*` tokens, and animate only `transform` and `opacity` for movement.
 - Use the design tokens in `:root` instead of hardcoded values. Token names are category-first (`--color-*`, `--font-*`, `--spacing-*`, `--radius-*`, `--shadow-*`).
 - Colors are oklch in two layers: primitives (`--gray-*`, `--indigo-*`, `--cyan-*`, `--pink-*`) are referenced only inside `:root`; components use the semantic `--color-*` roles. Transparent variants are defined once in `:root` with `color-mix(in oklch, …, transparent)`, never as `rgba()` in component rules.
 - `styles.css` and `script.js` are organized in `/* ==== SECTION ==== */` and `// ==== SECTION ====` banner blocks that mirror the page sections. Keep new code in the matching block.

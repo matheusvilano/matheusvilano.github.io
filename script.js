@@ -7,6 +7,9 @@ const navMenu = document.getElementById('navMenu');
 const navLinks = document.querySelectorAll('.nav-link');
 const particlesContainer = document.getElementById('particles');
 
+// Visitors who ask for less motion get no particles, parallax, counters or reveals
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // ========================================
 // NAVIGATION SCROLL EFFECT
 // ========================================
@@ -185,7 +188,7 @@ class ParticleSystem {
 }
 
 // Initialize particles when DOM is loaded
-if (particlesContainer) {
+if (particlesContainer && !prefersReducedMotion) {
     new ParticleSystem(particlesContainer);
 }
 
@@ -205,15 +208,19 @@ const observer = new IntersectionObserver((entries) => {
     });
 }, observerOptions);
 
-// Observe elements for animation
+// Observe elements for animation. Only blocks that start below the fold are
+// hidden, so content already on screen at load never blinks out and back in.
 document.addEventListener('DOMContentLoaded', () => {
+    if (prefersReducedMotion) return;
+
     const animatedElements = document.querySelectorAll(
         '.section-title, .game-card, .testimonial-card, .talk-card, .contact-card, ' +
-        '.code-highlight, .album-card, .reel-card, .image-frame, .stat-item, .skill-category, ' +
-        '.about-text, .about-cta, .hero-stats, .hero-flow, .contact-text, .contact-methods'
+        '.code-highlight, .album-card, .reel-card, .image-frame, .skill-category, ' +
+        '.about-text, .about-cta, .contact-text, .contact-methods'
     );
 
     animatedElements.forEach(el => {
+        if (el.getBoundingClientRect().top < window.innerHeight) return;
         el.classList.add('animated-element');
         observer.observe(el);
     });
@@ -224,6 +231,10 @@ document.addEventListener('DOMContentLoaded', () => {
 // ========================================
 function animateCounter(element) {
     const target = parseInt(element.getAttribute('data-target'));
+    if (prefersReducedMotion) {
+        element.textContent = target + '+';
+        return;
+    }
     const duration = 2000; // 2 seconds
     const step = target / (duration / 16); // 60fps
     let current = 0;
@@ -326,7 +337,9 @@ function parallaxEffect() {
     requestAnimationFrame(parallaxEffect);
 }
 
-parallaxEffect();
+if (!prefersReducedMotion) {
+    parallaxEffect();
+}
 
 // ========================================
 // TYPING EFFECT FOR HERO SUBTITLE
@@ -345,21 +358,6 @@ function typingEffect(element, text, speed = 150) {
     
     type();
 }
-
-// ========================================
-// CARD HOVER EFFECTS
-// ========================================
-const cards = document.querySelectorAll('.game-card, .testimonial-card');
-
-cards.forEach(card => {
-    card.addEventListener('mouseenter', function() {
-        this.style.transform = 'translateY(-10px) scale(1.02)';
-    });
-    
-    card.addEventListener('mouseleave', function() {
-        this.style.transform = 'translateY(0) scale(1)';
-    });
-});
 
 // ========================================
 // PRELOADER

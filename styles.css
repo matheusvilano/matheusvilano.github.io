@@ -101,16 +101,18 @@
     --spacing-xl: 6rem;
 
     /* Layout */
-    --navbar-height: 98px;
+    --navbar-height: 83px;
 
     /* Typography */
     --font-display: 'Orbitron', sans-serif;
     --font-body: 'Rajdhani', sans-serif;
 
-    /* Transitions */
-    --transition-fast: 0.2s ease;
-    --transition-normal: 0.3s ease;
-    --transition-slow: 0.5s ease;
+    /* Motion */
+    --ease-out: cubic-bezier(0.165, 0.84, 0.44, 1);
+    --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+    --duration-fast: 150ms;
+    --duration-base: 250ms;
+    --duration-slow: 350ms;
 
     /* Border Radius */
     --radius-sm: 4px;
@@ -209,17 +211,18 @@ body:not(.loaded) {
     top: 0;
     left: 0;
     width: 100%;
-    padding: 1.5rem 0;
+    /* Constant height: only colors change on scroll, so the bar never resizes */
+    padding: 1rem 0;
+    border-bottom: 1px solid transparent;
     z-index: 1000;
-    transition: all var(--transition-normal);
+    transition: background-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
     backdrop-filter: blur(10px);
 }
 
 .navbar.scrolled {
     background: var(--color-surface-nav);
-    padding: 1rem 0;
     box-shadow: var(--shadow-md);
-    border-bottom: 1px solid var(--color-border-subtle);
+    border-bottom-color: var(--color-border-subtle);
 }
 
 .nav-container {
@@ -240,16 +243,11 @@ body:not(.loaded) {
     justify-content: center;
     text-decoration: none;
     cursor: pointer;
-    transition: transform var(--transition-fast), filter var(--transition-fast);
-}
-
-.nav-logo:hover {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 8px color-mix(in oklch, var(--color-brand-primary) 60%, transparent));
+    transition: transform var(--duration-fast) var(--ease-out), filter var(--duration-fast) var(--ease-out);
 }
 
 .nav-logo:active {
-    transform: scale(0.95);
+    transform: scale(0.97);
     filter: drop-shadow(0 0 16px color-mix(in oklch, var(--color-brand-primary) 90%, transparent)) drop-shadow(0 0 32px color-mix(in oklch, var(--color-brand-secondary) 50%, transparent));
 }
 
@@ -262,49 +260,38 @@ body:not(.loaded) {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     z-index: 2;
-    transition: all var(--transition-fast);
+    transition: filter var(--duration-fast) var(--ease-out);
     position: relative;
-}
-
-.nav-logo:hover .logo-text {
-    filter: brightness(1.2);
 }
 
 .logo-click-effect {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 0;
-    height: 0;
+    width: 70px;
+    height: 70px;
     border-radius: 50%;
     background: radial-gradient(circle, color-mix(in oklch, var(--color-brand-primary) 60%, transparent) 0%, color-mix(in oklch, var(--color-brand-secondary) 30%, transparent) 40%, transparent 70%);
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%) scale(0);
     pointer-events: none;
     opacity: 0;
-    filter: blur(4px);
+    filter: blur(6px);
     z-index: 1;
 }
 
 .nav-logo.clicked .logo-click-effect {
-    animation: clickRipple 0.5s ease-out forwards;
+    animation: clickRipple 400ms var(--ease-out) forwards;
 }
 
+/* Ripple grows through transform only, so it never triggers layout */
 @keyframes clickRipple {
     0% {
-        width: 0;
-        height: 0;
+        transform: translate(-50%, -50%) scale(0);
         opacity: 0.8;
-        filter: blur(2px);
-    }
-    50% {
-        opacity: 0.6;
-        filter: blur(6px);
     }
     100% {
-        width: 70px;
-        height: 70px;
+        transform: translate(-50%, -50%) scale(1);
         opacity: 0;
-        filter: blur(12px);
     }
 }
 
@@ -326,7 +313,7 @@ body:not(.loaded) {
     width: 25px;
     height: 2px;
     background: var(--color-text-default);
-    transition: all var(--transition-fast);
+    transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
 }
 
 .nav-menu {
@@ -345,7 +332,7 @@ body:not(.loaded) {
     letter-spacing: 1px;
     padding: 0.5rem 1rem;
     border-radius: var(--radius-sm);
-    transition: all var(--transition-fast);
+    transition: color var(--duration-fast) var(--ease-out);
     position: relative;
 }
 
@@ -354,21 +341,19 @@ body:not(.loaded) {
     position: absolute;
     bottom: 0;
     left: 50%;
-    width: 0;
+    width: 80%;
     height: 2px;
     background: var(--gradient-primary);
-    transition: all var(--transition-fast);
-    transform: translateX(-50%);
+    transform: translateX(-50%) scaleX(0);
+    transition: transform var(--duration-base) var(--ease-out);
 }
 
-.nav-link:hover,
 .nav-link.active {
     color: var(--color-text-default);
 }
 
-.nav-link:hover::after,
 .nav-link.active::after {
-    width: 80%;
+    transform: translateX(-50%) scaleX(1);
 }
 
 /* ========================================
@@ -438,26 +423,10 @@ body:not(.loaded) {
     color: var(--color-text-brand);
     text-transform: uppercase;
     letter-spacing: 0.8px;
-    transition: all var(--transition-fast);
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     white-space: nowrap;
     min-width: 260px;
     text-align: center;
-}
-
-.flow-item:hover {
-    background: var(--color-tint-strong);
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
-    animation: flow-liquid 1.4s ease-in-out infinite;
-}
-
-/* Subtle "liquid" deformation: shape wobbles/morphs without any lift/grow */
-@keyframes flow-liquid {
-    0%   { border-radius: 50px; transform: scale(1, 1); }
-    25%  { border-radius: 44px 54px 50px 50px / 54px 44px 50px 50px; transform: scale(1.03, 0.98); }
-    50%  { border-radius: 50px; transform: scale(1, 1); }
-    75%  { border-radius: 54px 44px 50px 50px / 44px 54px 50px 50px; transform: scale(0.98, 1.03); }
-    100% { border-radius: 50px; transform: scale(1, 1); }
 }
 
 .flow-plus {
@@ -486,7 +455,7 @@ body:not(.loaded) {
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-md);
     backdrop-filter: blur(10px);
-    transition: all var(--transition-fast);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     /* Cursor-proximity glow (updated by JS): intensity 0 → 1 */
     --stat-glow: 0;
     border-color: color-mix(in oklch, var(--color-brand-primary) calc(20% + 80% * var(--stat-glow)), transparent);
@@ -534,7 +503,7 @@ body:not(.loaded) {
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 2px;
-    transition: color var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     cursor: pointer;
     border: none;
     display: inline-block;
@@ -546,17 +515,12 @@ body:not(.loaded) {
     position: absolute;
     bottom: -4px;
     left: 50%;
-    width: 0;
+    width: 100%;
     height: 2px;
     background: linear-gradient(90deg, transparent, currentColor, transparent);
-    transform: translateX(-50%);
-    transition: width var(--transition-fast);
+    transform: translateX(-50%) scaleX(0);
+    transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out);
     opacity: 0;
-}
-
-.btn:hover::before {
-    width: 100%;
-    opacity: 1;
 }
 
 .btn-primary {
@@ -565,30 +529,16 @@ body:not(.loaded) {
     box-shadow: var(--shadow-button);
 }
 
-.btn-primary:hover {
-    box-shadow: var(--shadow-button-hover);
-}
-
 .btn-secondary {
     background: transparent;
     color: var(--color-text-default);
     border: 2px solid var(--color-brand-secondary);
 }
 
-.btn-secondary:hover {
-    background: var(--color-brand-secondary);
-    box-shadow: 0 6px 25px color-mix(in oklch, var(--color-brand-secondary) 40%, transparent);
-}
-
 .btn-outline {
     background: transparent;
     color: var(--color-text-brand);
     border: 2px solid var(--color-brand-primary);
-}
-
-.btn-outline:hover {
-    background: var(--color-brand-primary);
-    color: var(--color-text-default);
 }
 
 /* ========================================
@@ -782,7 +732,7 @@ section {
     width: 100%;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.4s ease, visibility 0.4s;
+    transition: opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -846,14 +796,8 @@ section {
     border: 1px solid var(--color-border-secondary);
     border-radius: var(--radius-sm);
     color: var(--color-text-brand-secondary);
-    transition: all var(--transition-fast);
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
     white-space: nowrap;
-}
-
-.skill-tag:hover {
-    background: var(--color-tint-secondary-strong);
-    border-color: var(--color-brand-secondary);
-    transform: translateY(-2px);
 }
 
 .carousel-btn {
@@ -872,15 +816,8 @@ section {
     align-items: center;
     justify-content: center;
     padding: 0 0 3px 0;
-    transition: all var(--transition-fast);
+    transition: background-color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
     flex-shrink: 0;
-}
-
-.carousel-btn:hover {
-    background: var(--color-tint-strong);
-    border-color: var(--color-brand-primary);
-    color: var(--color-brand-primary);
-    transform: scale(1.1);
 }
 
 .carousel-btn:disabled {
@@ -922,16 +859,12 @@ section > .container > .carousel:last-child {
     border: none;
     cursor: pointer;
     padding: 0;
-    transition: all var(--transition-fast);
+    transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
 .carousel-dot.active {
     background: var(--color-brand-primary);
     transform: scale(1.2);
-}
-
-.carousel-dot:hover {
-    background: var(--color-text-brand);
 }
 
 .about-cta {
@@ -963,23 +896,12 @@ section > .container > .carousel:last-child {
     overflow: hidden;
     background: var(--color-surface-card);
     border: 1px solid var(--color-border-subtle);
-    transition: all var(--transition-normal);
-}
-
-.game-card:hover {
-    border-color: var(--color-brand-primary);
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-lg);
+    transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 .games-carousel .game-card {
     margin-bottom: 0;
     height: 100%;
-    transition: border-color var(--transition-normal), box-shadow var(--transition-normal), opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.games-carousel .game-card:hover {
-    transform: none !important;
 }
 
 .game-content {
@@ -1085,7 +1007,7 @@ section > .container > .carousel:last-child {
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+    transition: opacity var(--duration-base) var(--ease-in-out);
 }
 
 .gallery-slide.active {
@@ -1114,12 +1036,8 @@ section > .container > .carousel:last-child {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background var(--transition-fast);
+    transition: background var(--duration-fast) var(--ease-out);
     z-index: 2;
-}
-
-.gallery-btn:hover {
-    background: var(--color-overlay-strong);
 }
 
 .gallery-btn.prev {
@@ -1146,14 +1064,10 @@ section > .container > .carousel:last-child {
     border-radius: 50%;
     background: var(--color-on-media-muted);
     cursor: pointer;
-    transition: background var(--transition-fast);
+    transition: background var(--duration-fast) var(--ease-out);
 }
 
 .gallery-dots .dot.active {
-    background: var(--color-on-media);
-}
-
-.gallery-dots .dot:hover {
     background: var(--color-on-media);
 }
 
@@ -1178,20 +1092,13 @@ section > .container > .carousel:last-child {
     background: var(--color-surface-card);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-lg);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     position: relative;
     height: 100%;
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: var(--spacing-md);
-    transform: none !important;
-}
-
-.testimonial-card:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
-    transform: none !important;
 }
 
 .quote-icon {
@@ -1264,18 +1171,13 @@ section > .container > .carousel:last-child {
     background: var(--color-surface-elevated);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-lg);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     /* Flex column so buttons can pin to the bottom-right of the card */
     display: flex;
     flex-direction: column;
     /* Allow the grid item to shrink below its content width (pre blocks) */
     min-width: 0;
     max-width: 100%;
-}
-
-.code-highlight:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
 }
 
 .code-highlight h3 {
@@ -1378,15 +1280,10 @@ section > .container > .carousel:last-child {
     background: var(--color-surface-card);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-md);
-    transition: all var(--transition-fast);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     text-decoration: none;
     width: 100%;
     box-sizing: border-box;
-}
-
-.talk-card:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
 }
 
 .talk-date {
@@ -1426,31 +1323,7 @@ section > .container > .carousel:last-child {
     letter-spacing: 1.5px;
     color: var(--color-text-brand-secondary);
     white-space: nowrap;
-    transition: color var(--transition-fast);
-}
-
-.talk-card:hover .talk-watch {
-    color: var(--color-text-brand);
-    display: inline-block;
-    transform: translateZ(0);
-    transform-origin: 50% 50%;
-    will-change: transform, opacity;
-    backface-visibility: hidden;
-    animation: talk-watch-pulse 1.2s ease-in-out infinite;
-}
-
-/* Gentle pulse: opacity + slight scale, shifting hue from purple toward pink */
-@keyframes talk-watch-pulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
-        color: var(--color-text-brand);
-    }
-    50% {
-        opacity: 0.6;
-        transform: scale(1.08);
-        color: var(--color-brand-accent);
-    }
+    transition: color var(--duration-fast) var(--ease-out);
 }
 
 /* ========================================
@@ -1488,12 +1361,7 @@ section > .container > .carousel:last-child {
     background: var(--color-surface-elevated);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-lg);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.reel-card:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .reel-video {
@@ -1564,12 +1432,7 @@ section > .container > .carousel:last-child {
     background: var(--color-surface-elevated);
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-lg);
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.album-card:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .album-player {
@@ -1600,11 +1463,7 @@ section > .container > .carousel:last-child {
     flex-shrink: 0;
     color: var(--color-text-muted);
     line-height: 0;
-    transition: color var(--transition-fast);
-}
-
-.album-yt:hover {
-    color: var(--color-text-brand);
+    transition: color var(--duration-fast) var(--ease-out);
 }
 
 /* The actual YouTube player: hidden but kept "on-screen" (1px, transparent)
@@ -1680,10 +1539,6 @@ section > .container > .carousel:last-child {
     border-radius: 4px;
 }
 
-.album-tracklist::-webkit-scrollbar-thumb:hover {
-    background: var(--color-brand-primary);
-}
-
 .album-tracklist li {
     display: flex;
     align-items: center;
@@ -1693,7 +1548,7 @@ section > .container > .carousel:last-child {
     font-size: 0.9rem;
     color: var(--color-text-secondary);
     cursor: pointer;
-    transition: background-color var(--transition-fast), color var(--transition-fast);
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .album-tracklist li::before {
@@ -1704,11 +1559,6 @@ section > .container > .carousel:last-child {
     min-width: 1.2rem;
     text-align: right;
     color: var(--color-text-muted);
-}
-
-.album-tracklist li:hover {
-    background: var(--color-tint-subtle);
-    color: var(--color-text-default);
 }
 
 .album-tracklist li.active {
@@ -1741,12 +1591,7 @@ section > .container > .carousel:last-child {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.album-btn:hover {
-    border-color: var(--color-brand-primary);
-    box-shadow: var(--shadow-glow);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .album-play {
@@ -1790,12 +1635,7 @@ section > .container > .carousel:last-child {
     letter-spacing: 1.5px;
     color: var(--color-brand-accent);
     text-decoration: none;
-    transition: color var(--transition-fast);
-}
-
-.album-link:hover {
-    color: var(--color-brand-accent);
-    text-decoration: underline;
+    transition: color var(--duration-fast) var(--ease-out);
 }
 
 /* ========================================
@@ -1828,13 +1668,7 @@ section > .container > .carousel:last-child {
     border-radius: var(--radius-lg);
     text-align: center;
     text-decoration: none;
-    transition: all var(--transition-fast);
-}
-
-.contact-card:hover {
-    border-color: var(--color-brand-primary);
-    transform: translateY(-5px);
-    box-shadow: var(--shadow-glow);
+    transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
 .contact-icon {
@@ -1910,11 +1744,7 @@ section > .container > .carousel:last-child {
     color: var(--color-text-secondary);
     text-decoration: none;
     font-size: 0.9rem;
-    transition: color var(--transition-fast);
-}
-
-.footer-links a:hover {
-    color: var(--color-text-brand);
+    transition: color var(--duration-fast) var(--ease-out);
 }
 
 .footer-social {
@@ -1936,13 +1766,7 @@ section > .container > .carousel:last-child {
     text-decoration: none;
     font-family: var(--font-display);
     font-weight: 600;
-    transition: all var(--transition-fast);
-}
-
-.footer-social a:hover {
-    border-color: var(--color-brand-primary);
-    background: var(--color-brand-primary);
-    transform: translateY(-3px);
+    transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
 }
 
 .footer-bottom {
@@ -1954,6 +1778,22 @@ section > .container > .carousel:last-child {
 .footer-bottom p {
     color: var(--color-text-muted);
     font-size: 0.85rem;
+}
+
+/* ========================================
+   ANIMATIONS & TRANSITIONS
+======================================== */
+/* Scroll reveal: script.js only adds .animated-element to blocks that start
+   below the fold, so nothing visible on load ever disappears and fades back. */
+.animated-element {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity var(--duration-slow) var(--ease-out), transform var(--duration-slow) var(--ease-out);
+}
+
+.animated-element.visible {
+    opacity: 1;
+    transform: none;
 }
 
 /* ========================================
@@ -2030,7 +1870,7 @@ section > .container > .carousel:last-child {
     
     .nav-menu {
         position: fixed;
-        top: 80px;
+        top: var(--navbar-height);
         left: 0;
         width: 100%;
         flex-direction: column;
@@ -2040,7 +1880,7 @@ section > .container > .carousel:last-child {
         transform: translateY(-100%);
         opacity: 0;
         visibility: hidden;
-        transition: all var(--transition-normal);
+        transition: transform var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out), visibility var(--duration-base);
         border-bottom: 1px solid var(--color-border-subtle);
     }
     
@@ -2126,7 +1966,7 @@ section > .container > .carousel:last-child {
         height: 7px;
         border-radius: 50%;
         background: var(--color-tint-strong);
-        transition: background var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+        transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
     }
 
     .carousel .carousel-dot:hover {
@@ -2545,27 +2385,175 @@ section > .container > .carousel:last-child {
     }
 }
 
-/* ========================================
-   ANIMATIONS & TRANSITIONS
-======================================== */
-/* Default state - visible */
-.fade-in,
-.slide-in-left,
-.slide-in-right,
-.scale-in,
-.animated-element {
-    opacity: 1;
-    transform: none;
+/* Hover styles only apply to devices with a real hover pointer, so they never
+   stick after a tap on touch screens. Grouped by page section. */
+@media (hover: hover) and (pointer: fine) {
+
+    /* Navigation */
+    .nav-logo:hover {
+        filter: drop-shadow(0 0 8px color-mix(in oklch, var(--color-brand-primary) 60%, transparent));
+    }
+    .nav-logo:hover .logo-text {
+        filter: brightness(1.2);
+    }
+    .nav-link:hover {
+        color: var(--color-text-default);
+    }
+    .nav-link:hover::after {
+        transform: translateX(-50%) scaleX(1);
+    }
+
+    /* Hero Section */
+    .flow-item:hover {
+        background: var(--color-tint-strong);
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Buttons */
+    .btn:hover::before {
+        transform: translateX(-50%) scaleX(1);
+        opacity: 1;
+    }
+    .btn-primary:hover {
+        box-shadow: var(--shadow-button-hover);
+    }
+    .btn-secondary:hover {
+        background: var(--color-brand-secondary);
+        box-shadow: 0 6px 25px color-mix(in oklch, var(--color-brand-secondary) 40%, transparent);
+    }
+    .btn-outline:hover {
+        background: var(--color-brand-primary);
+        color: var(--color-text-default);
+    }
+
+    /* About Section */
+    .skill-tag:hover {
+        background: var(--color-tint-secondary-strong);
+        border-color: var(--color-brand-secondary);
+        transform: translateY(-2px);
+    }
+    .carousel-btn:hover {
+        background: var(--color-tint-strong);
+        border-color: var(--color-brand-primary);
+        color: var(--color-text-brand);
+    }
+    .carousel-dot:hover {
+        background: var(--color-text-brand);
+    }
+
+    /* Games Section */
+    .game-card:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-lg);
+    }
+    .gallery-btn:hover {
+        background: var(--color-overlay-strong);
+    }
+    .gallery-dots .dot:hover {
+        background: var(--color-on-media);
+    }
+
+    /* Testimonials Section */
+    .testimonial-card:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Code Section */
+    .code-highlight:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Talks Section */
+    .talk-card:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+    .talk-card:hover .talk-watch {
+        color: var(--color-text-brand);
+    }
+
+    /* Demo Reels Section */
+    .reel-card:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Music Section */
+    .album-card:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+    .album-yt:hover {
+        color: var(--color-text-brand);
+    }
+    .album-tracklist::-webkit-scrollbar-thumb:hover {
+        background: var(--color-brand-primary);
+    }
+    .album-tracklist li:hover {
+        background: var(--color-tint-subtle);
+        color: var(--color-text-default);
+    }
+    .album-btn:hover {
+        border-color: var(--color-brand-primary);
+        box-shadow: var(--shadow-glow);
+    }
+    .album-link:hover {
+        color: var(--color-brand-accent);
+        text-decoration: underline;
+    }
+
+    /* Contact Section */
+    .contact-card:hover {
+        border-color: var(--color-brand-primary);
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    /* Footer */
+    .footer-links a:hover {
+        color: var(--color-text-brand);
+    }
+    .footer-social a:hover {
+        border-color: var(--color-brand-primary);
+        background: var(--color-brand-primary);
+        transform: translateY(-3px);
+    }
 }
 
-/* Animated states - only apply when not visible */
-.animated-element {
-    opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
+/* Reduced motion: drop movement (translate, scale, parallax, looping hints)
+   and keep short opacity/color transitions so state changes still register.
+   Particles and parallax are also skipped in script.js. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
 
-.animated-element.visible {
-    opacity: 1;
-    transform: translateY(0);
+    .bg-particles,
+    .logo-click-effect {
+        display: none;
+    }
+
+    .scroll-indicator,
+    .wheel {
+        animation: none;
+    }
+
+    .animated-element {
+        transform: none;
+        transition: opacity var(--duration-base) var(--ease-out);
+    }
+
+    .nav-menu {
+        transition-property: opacity, visibility;
+    }
+
+    .skill-tag:hover,
+    .contact-card:hover,
+    .footer-social a:hover,
+    .nav-logo:active {
+        transform: none;
+    }
 }
