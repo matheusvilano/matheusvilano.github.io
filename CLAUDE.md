@@ -11,20 +11,21 @@ There is no build step, package manager, linter or test suite.
 ## Local preview
 
 Serve the repo over HTTP with `python -m http.server 8000` and open http://localhost:8000.
-Do not open `index.html` via `file://`: the YouTube embeds (Games, Reels) and the YouTube IFrame API used by the music players fail without an HTTP origin.
-Validate every UI change on both mobile and desktop viewports, covering the breakpoints used in the CSS (1024px, 768px, 480px).
+Do not open `index.html` via `file://`: the YouTube embeds (trailers, talks, reels) and the self-hosted fonts need an HTTP origin.
+Validate every UI change on both mobile and desktop viewports, covering the breakpoints used in the CSS (1080px, 768px, 600px, 480px), in light and dark themes, and with reduced motion.
 
 ## Code conventions
 
 - All media queries live in the "RESPONSIVE DESIGN" section near the end of `styles.css`, grouped by breakpoint. Add responsive rules there, not next to the section's base styles.
-- Every `:hover` rule goes in the `@media (hover: hover) and (pointer: fine)` block (grouped by section), so hover never sticks after a tap. Anything that moves needs a counterpart in the `@media (prefers-reduced-motion: reduce)` block; JS-driven motion checks `prefersReducedMotion` in `script.js`.
-- Font sizes come from the `--font-size-*` role scale (12px floor; the 11px `micro` step is only for small uppercase labels). Fluid phone sizes are set by overriding those tokens in the 768px `:root` block, not per selector. Line heights use `--line-height-*`.
+- Every `:hover` rule goes in the `@media (hover: hover) and (pointer: fine)` block (grouped by section), so hover never sticks after a tap. Anything that moves needs a counterpart in the `@media (prefers-reduced-motion: reduce)` block; JS-driven motion checks `reduceMotion` in `script.js`.
+- Font sizes come from the `--font-size-*` role scale (12px floor; the 11px `micro` step is only for small uppercase labels). Fonts are Geist and Geist Mono, self-hosted in `resources/fonts` (OFL). Fluid phone sizes are set by overriding those tokens in the 768px `:root` block, not per selector. Line heights use `--line-height-*`.
 - Transitions name their properties (never `transition: all`), use the `--duration-*` and `--ease-*` tokens, and animate only `transform` and `opacity` for movement.
 - Use the design tokens in `:root` instead of hardcoded values. Token names are category-first (`--color-*`, `--font-*`, `--spacing-*`, `--radius-*`, `--shadow-*`).
-- Colors are oklch in two layers: primitives (`--gray-*`, `--indigo-*`, `--cyan-*`, `--pink-*`) are referenced only inside `:root`; components use the semantic `--color-*` roles. Transparent variants are defined once in `:root` with `color-mix(in oklch, …, transparent)`, never as `rgba()` in component rules.
+- Colors are oklch in two layers: primitives (`--paper-*`, `--ink-*`, `--night-*`, `--green-*`, `--magenta-*`, …) are referenced only inside `:root`; components use the semantic `--color-*` roles. Transparent variants are defined once in `:root` with `color-mix(in oklch, …, transparent)`, never as `rgba()` in component rules. Dark mode overrides the roles in `:root[data-theme="dark"]`; the theme follows the system unless the console's `theme` command saved one.
 - `styles.css` and `script.js` are organized in `/* ==== SECTION ==== */` and `// ==== SECTION ====` banner blocks that mirror the page sections. Keep new code in the matching block.
-- Carousels and galleries are driven by the reusable `initCarousel(selector)` and `initGallery(el)` in `script.js`, configured through CSS classes (`responsive-group`, `testimonials-carousel`, `games-carousel`). Extend these instead of writing new carousel logic.
-- Music album players are generated from the `ALBUMS` object in `script.js` (YouTube playlist ID + track list) mapped to `.album-player` containers in the HTML.
+- All content is static in `index.html`. `script.js` only adds behavior and reads what it needs from the page (the console, the credits roll and the link previews read the games, talks, code and testimonials from the DOM), so content is edited in one place.
+- Script-driven states use `is-*` classes (`is-stuck`, `is-open`, `is-visible`, `is-copied`, `is-previewing`, `is-crushed`).
+- One visual per behavior: the marker (`.highlight`) is emphasis only, never a link; `.text-link` (muted underline that firms up) is a link inside running text; mono uppercase action labels (`.action`, `.button-outline`, Elsewhere links) are standalone links or actions; "+" expands in place and a brand mark names the site a link leaves to (no arrow icons). Mouse hover brightens the action label (game rows also show screenshots); the HUD reticle is for keyboard and gamepad focus only; pixel effects are for images (wordmark, photo, avatars, previews).
 
 ## Content ownership
 
