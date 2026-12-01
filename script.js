@@ -1070,7 +1070,7 @@ function buildConsole() {
         } else if (e.key === 'Tab') {
             e.preventDefault();
             const typed = input.value.toLowerCase();
-            const all = [...Object.keys(COMMANDS), 'show bounds', 'credits roll', 'slomo 0.25', 'slomo 1', 'theme system'];
+            const all = [...Object.keys(COMMANDS), 'show bounds', 'credits roll', 'slomo 0.25', 'slomo 1', 'theme light', 'theme dark'];
             const hits = all.filter(command => command.startsWith(typed));
             if (hits.length === 1) input.value = hits[0] + (hits[0].includes(' ') ? '' : ' ');
             else if (hits.length > 1) print(hits.join('   '));
@@ -1122,13 +1122,12 @@ function applyTheme(theme) {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('is-theme-switching')));
 }
 
+// Dark is the default; only a light choice needs remembering
 function setTheme(theme) {
-    if (theme === 'system') {
-        try { localStorage.removeItem('theme'); } catch {}
-        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    } else {
-        try { localStorage.setItem('theme', theme); } catch {}
-    }
+    try {
+        if (theme === 'light') localStorage.setItem('theme', 'light');
+        else localStorage.removeItem('theme');
+    } catch {}
     applyTheme(theme);
     sfx.theme(theme === 'dark');
 }
@@ -1306,7 +1305,7 @@ const COMMANDS = {
         'talks · code     list talks / open source with links',
         'resume · email   download the résumé / copy the email',
         'goto &lt;section&gt;   games, code, talks, reels, words, about, music, contact',
-        'theme light|dark|system · sound on|off',
+        'theme light|dark · sound on|off',
         '',
         'slomo &lt;0.1-1&gt;    time dilation for every animation and sound (Unreal)',
         'profiler         live view of the interface sound mix (Wwise)',
@@ -1344,8 +1343,8 @@ const COMMANDS = {
         else print(`No section "${escapeHtml(id || '')}". Try: games, code, talks, reels, words, about, music, contact`);
     },
     theme: (value) => {
-        if (!['light', 'dark', 'system'].includes(value)) {
-            print('Usage: theme light|dark|system');
+        if (value !== 'light' && value !== 'dark') {
+            print('Usage: theme light|dark');
             return;
         }
         setTheme(value);
@@ -1395,14 +1394,6 @@ function runCommand(raw) {
 }
 
 // ==== INIT ====
-// Follow the system theme until the console sets one
-window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-    let saved = null;
-    try { saved = localStorage.getItem('theme'); } catch {}
-    if (saved) return;
-    applyTheme(e.matches ? 'dark' : 'light');
-});
-
 updateHeader();
 setupScrollspy();
 setupRowPreviews();

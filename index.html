@@ -11,12 +11,11 @@
     <meta property="og:url" content="https://www.matheusvilano.com/">
     <title>Matheus Vilano</title>
     <script>
-        // Theme before first paint: a saved console choice, otherwise the system preference
+        // Theme before first paint: dark by default, light only if the console saved it
         (function () {
             var saved = null;
             try { saved = localStorage.getItem('theme'); } catch (e) {}
-            var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            document.documentElement.dataset.theme = saved === 'light' ? 'light' : 'dark';
         })();
     </script>
     <link rel="preload" href="resources/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
