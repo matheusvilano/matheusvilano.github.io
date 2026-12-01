@@ -797,7 +797,6 @@ details.row > summary > * {
     background: var(--color-surface);
     cursor: pointer;
     overflow: hidden;
-    transition: scale var(--duration-fast) ease-out;
 }
 
 .facade img {
@@ -815,10 +814,6 @@ details.row > summary > * {
     outline: 1px solid var(--color-img-outline);
     outline-offset: -1px;
     pointer-events: none;
-}
-
-.facade:active {
-    scale: 0.97;
 }
 
 .facade-play {
@@ -1323,11 +1318,6 @@ a.testimonial-link {
 .album {
     display: block;
     text-decoration: none;
-    transition: scale var(--duration-fast) ease-out;
-}
-
-.album:active {
-    scale: 0.97;
 }
 
 .album-cover {
@@ -1902,11 +1892,6 @@ a.testimonial-link {
     .facade:hover img,
     .album:hover img {
         transform: none;
-    }
-
-    .facade:active,
-    .album:active {
-        scale: 1;
     }
 
     .link-preview {
